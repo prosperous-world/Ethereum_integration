@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:3001
+      - REACT_APP_CONTRACT_ADDRESS=${CONTRACT_ADDRESS:-0x0000000000000000000000000000000000000000}
+    depends_on:
+      - backend
+    networks:
+      - ethereum-app
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - NODE_ENV=production
+      - ETHEREUM_PROVIDER_URL=${ETHEREUM_PROVIDER_URL:-http://localhost:8545}
+      - CONTRACT_ADDRESS=${CONTRACT_ADDRESS:-0x0000000000000000000000000000000000000000}
+      - CORS_ORIGIN=http://localhost:3000
+    networks:
+      - ethereum-app
+
+networks:
+  ethereum-app:
+    driver: bridge
